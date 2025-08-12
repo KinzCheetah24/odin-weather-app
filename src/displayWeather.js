@@ -72,7 +72,7 @@ class DisplayWeather {
         const hoursOverview = document.createElement("div");
         hoursOverview.classList = "hoursOverview";
 
-        for(let i = 0, currentHour =  parseInt(weather.currentConditions.datetime.slice(0, 2)) ; i < 9 ; i++) {
+        for(let i = 0, currentHour =  parseInt(weather.currentConditions.datetime.slice(0, 2)) ; i < 6 ; i++) {
             const hourDiv = document.createElement("div");
             hourDiv.className = "hourDiv"; 
 
@@ -127,7 +127,45 @@ class DisplayWeather {
     }
 
     showNextDays(weather, temperatureUnits = "Celsius") {
+        const weekDays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+        const monthsYear = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
+        for(let i = 0 ; i < 7 ; i++) {
+            const dayInfoDiv = document.createElement("div");
+            dayInfoDiv.className = "dayInfoDiv";
+
+            let dayDateNumbers = new Date(weather.days[i].datetime);
+            const dayMonth = monthsYear[dayDateNumbers.getMonth()], weekDay = weekDays[dayDateNumbers.getDay()]; 
+
+            const dayDate = document.createElement("p");
+            dayDate.className = "dayDate";
+            dayDate.textContent = i === 0 ? ("Today") : (weekDay + ", " + dayMonth + " " + dayDateNumbers.getDate());
+
+            const weatherIcon = document.createElement("p");
+            weatherIcon.className = "weatherIcon";
+            weatherIcon.textContent = weather.days[i].icon;
+
+            dayInfoDiv.appendChild(dayDate);
+            dayInfoDiv.appendChild(weatherIcon);
+
+            const dayConditionsDiv = document.createElement("div");
+            dayConditionsDiv.className = "dayConditionsDiv";
+
+            const dayConditions = document.createElement("p");
+            dayConditions.className = "dayConditions";
+            dayConditions.textContent = weather.days[i].conditions;
+
+            const dayMaxMinTemp = document.createElement("p");
+            dayMaxMinTemp.className = "dayMaxMinTemp";
+            dayMaxMinTemp.textContent = weather.days[i].tempmax + " / " + weather.days[i].tempmin;
+
+            dayConditionsDiv.appendChild(dayConditions);
+            dayConditionsDiv.appendChild(dayMaxMinTemp);
+
+            dayInfoDiv.appendChild(dayConditionsDiv);
+
+            this._nextDaysDisplay.appendChild(dayInfoDiv);
+        }
     }
 
     clearCurrentConditions() {

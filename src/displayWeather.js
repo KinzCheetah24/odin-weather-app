@@ -23,7 +23,7 @@ class DisplayWeather {
 
         const description = document.createElement("p");
         description.className = "description";
-        description.textContent = weather.description;
+        description.textContent = weather.days[0].description;
 
         const currentTemp = document.createElement("p");
         currentTemp.className = "currentTemp";
@@ -42,11 +42,11 @@ class DisplayWeather {
 
         const currentMaxTemp = document.createElement("p");
         currentMaxTemp.className = "currentMaxTemp";
-        currentMaxTemp.textContent = weather.days[0].tempmax;
+        currentMaxTemp.textContent = "↑" + weather.days[0].tempmax + " / ";
 
         const currentMinTemp = document.createElement("p");
         currentMinTemp.className = "currentMinTemp";
-        currentMinTemp.textContent = weather.days[0].tempmin;
+        currentMinTemp.textContent = "↓" + weather.days[0].tempmin;
 
         currentMaxMinTempDiv.appendChild(currentMaxTemp);
         currentMaxMinTempDiv.appendChild(currentMinTemp);
@@ -72,7 +72,7 @@ class DisplayWeather {
         const hoursOverview = document.createElement("div");
         hoursOverview.classList = "hoursOverview";
 
-        for(let i = 0, currentHour =  parseInt(weather.currentConditions.datetime.slice(0, 2)) ; i < 6 ; i++) {
+        for(let i = 0, currentHour =  parseInt(weather.currentConditions.datetime.slice(0, 2)) ; i < 9 ; i++) {
             const hourDiv = document.createElement("div");
             hourDiv.className = "hourDiv"; 
 
@@ -102,12 +102,6 @@ class DisplayWeather {
         const secondaryInfoDiv = document.createElement("div");
         secondaryInfoDiv.className = "secondaryInfoDiv";
 
-        const humidityAndPrecipitationDiv = document.createElement("div");
-        secondaryInfoDiv.className = "humidityAndPrecipitationDiv";
-        
-        const windAndRadiationDiv = document.createElement("div");
-        secondaryInfoDiv.className = "windAndRadiationDiv";
-
         const humidity = document.createElement("p");
         humidity.className = "humidity";
         humidity.textContent = "Humidity: " + weather.currentConditions.humidity + " %";
@@ -124,14 +118,10 @@ class DisplayWeather {
         radiation.className = "radiation";
         radiation.textContent = "UV Index: " + weather.currentConditions.uvindex;
 
-        humidityAndPrecipitationDiv.appendChild(humidity);
-        humidityAndPrecipitationDiv.appendChild(precipitation);
-
-        windAndRadiationDiv.appendChild(wind);
-        windAndRadiationDiv.appendChild(radiation);
-
-        secondaryInfoDiv.appendChild(humidityAndPrecipitationDiv);
-        secondaryInfoDiv.appendChild(windAndRadiationDiv);
+        secondaryInfoDiv.appendChild(humidity);
+        secondaryInfoDiv.appendChild(precipitation);
+        secondaryInfoDiv.appendChild(wind);
+        secondaryInfoDiv.appendChild(radiation);
 
         this._currentConditionsDisplay.appendChild(secondaryInfoDiv);
     }

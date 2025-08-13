@@ -2,19 +2,21 @@ export {DisplayWeather};
 
 class DisplayWeather {
     constructor() {
+        this._errorDisplay = document.querySelector(".errorMsg");
         this._currentConditionsDisplay = document.querySelector(".currentConditions-content");
         this._nextDaysDisplay = document.querySelector(".nextDays-content");
     }
 
-    showWeather(weather, temperatureUnits = "Celsius") {
+    showWeather(weather, temperatureUnits = "Farenheit") {
+        this.clearError();
         this.clearCurrentConditions();
         this.clearNextDays();
 
-        this.showCurrentConditions(weather);
-        this.showNextDays(weather);        
+        this.showCurrentConditions(weather, temperatureUnits);
+        this.showNextDays(weather, temperatureUnits);        
     }
 
-    showCurrentConditions(weather, temperatureUnits = "Celsius") {
+    async showCurrentConditions(weather, temperatureUnits = "Celsius") {
         // Initial Info
 
         const location = document.createElement("h1");
@@ -27,7 +29,7 @@ class DisplayWeather {
 
         const currentTemp = document.createElement("p");
         currentTemp.className = "currentTemp";
-        currentTemp.textContent = weather.currentConditions.temp;
+        currentTemp.textContent = weather.getTemperature(weather.currentConditions.temp, temperatureUnits);
 
         const currentTempDiv = document.createElement("div");
         currentTempDiv.className = "currentTempDiv";
@@ -36,17 +38,17 @@ class DisplayWeather {
 
         const currentFeelsLike = document.createElement("p");
         currentFeelsLike.className = "currentFeelsLike";
-        currentFeelsLike.textContent = "Feels like: " + weather.currentConditions.feelslike;
+        currentFeelsLike.textContent = "Feels like: " + weather.getTemperature(weather.currentConditions.feelslike, temperatureUnits);
 
         currentTempDiv.appendChild(currentFeelsLike);
 
         const currentMaxTemp = document.createElement("p");
         currentMaxTemp.className = "currentMaxTemp";
-        currentMaxTemp.textContent = "↑" + weather.days[0].tempmax + " / ";
+        currentMaxTemp.textContent = "↑" + weather.getTemperature(weather.days[0].tempmax, temperatureUnits) + " / ";
 
         const currentMinTemp = document.createElement("p");
         currentMinTemp.className = "currentMinTemp";
-        currentMinTemp.textContent = "↓" + weather.days[0].tempmin;
+        currentMinTemp.textContent = "↓" + weather.getTemperature(weather.days[0].tempmin, temperatureUnits);
 
         currentMaxMinTempDiv.appendChild(currentMaxTemp);
         currentMaxMinTempDiv.appendChild(currentMinTemp);
@@ -80,13 +82,13 @@ class DisplayWeather {
             hour.classList = "hour";
             hour.textContent = weather.days[((currentHour + (i * 3)) < 24) ? 0 : 1].hours[(currentHour + (i * 3)) % 24].datetime.slice(0, 2);
 
-            const icon = document.createElement("p");
+            const icon = document.createElement("svg");
             icon.classList = "icon";
-            icon.textContent = weather.days[((currentHour + (i * 3)) < 24) ? 0 : 1].hours[(currentHour + (i * 3)) % 24].icon;
+            icon.innerHTML = await this.getSvgIconInnerHtmlText(weather.days[((currentHour + (i * 3)) < 24) ? 0 : 1].hours[(currentHour + (i * 3)) % 24].icon);
 
             const temp = document.createElement("p");
             temp.classList = "temp";
-            temp.textContent = weather.days[((currentHour + (i * 3)) < 24) ? 0 : 1].hours[(currentHour + (i * 3)) % 24].temp;
+            temp.textContent = weather.getTemperature(weather.days[((currentHour + (i * 3)) < 24) ? 0 : 1].hours[(currentHour + (i * 3)) % 24].temp, temperatureUnits);
 
             hourDiv.appendChild(hour);
             hourDiv.appendChild(icon);
@@ -126,7 +128,7 @@ class DisplayWeather {
         this._currentConditionsDisplay.appendChild(secondaryInfoDiv);
     }
 
-    showNextDays(weather, temperatureUnits = "Celsius") {
+    async showNextDays(weather, temperatureUnits = "Celsius") {
         const weekDays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
         const monthsYear = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -141,9 +143,9 @@ class DisplayWeather {
             dayDate.className = "dayDate";
             dayDate.textContent = i === 0 ? ("Today") : (weekDay + ", " + dayMonth + " " + dayDateNumbers.getDate());
 
-            const weatherIcon = document.createElement("p");
+            const weatherIcon = document.createElement("svg");
             weatherIcon.className = "weatherIcon";
-            weatherIcon.textContent = weather.days[i].icon;
+            weatherIcon.innerHTML = await this.getSvgIconInnerHtmlText(weather.days[i].icon);
 
             dayInfoDiv.appendChild(dayDate);
             dayInfoDiv.appendChild(weatherIcon);
@@ -157,7 +159,7 @@ class DisplayWeather {
 
             const dayMaxMinTemp = document.createElement("p");
             dayMaxMinTemp.className = "dayMaxMinTemp";
-            dayMaxMinTemp.textContent = weather.days[i].tempmax + " / " + weather.days[i].tempmin;
+            dayMaxMinTemp.textContent = weather.getTemperature(weather.days[i].tempmax, temperatureUnits) + " / " + weather.getTemperature(weather.days[i].tempmin, temperatureUnits);
 
             dayConditionsDiv.appendChild(dayConditions);
             dayConditionsDiv.appendChild(dayMaxMinTemp);
@@ -178,5 +180,28 @@ class DisplayWeather {
         while(this._nextDaysDisplay.children.length > 0) {
             this._nextDaysDisplay.removeChild(this._nextDaysDisplay.children[0]);
         }
+    }
+
+    showError(error) {
+        this.clearError();
+
+        const message = document.createElement("p");
+        message.className = "message";
+        message.textContent = "Error: " + error.message + ". Intorduce another city";
+
+        this._errorDisplay.appendChild(message);
+    }
+
+    clearError() {
+        if(this._errorDisplay.children.length > 0) {
+            this._errorDisplay.removeChild(this._errorDisplay.children[0]);
+        }
+    }
+
+    async getSvgIconInnerHtmlText(iconDescription) {
+        const svgModule = await import(`./img/weatherIcons/${iconDescription}.svg?raw`);
+        const svgText = svgModule.default;
+
+        return svgText;
     }
 }

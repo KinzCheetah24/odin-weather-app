@@ -86,9 +86,9 @@
     font-size: 0.8rem;
     font-weight: 600;
 
-    color: white;
+    color: black;
 
-    background-color: green;
+    background-color: lightgreen;
 
     border: none;
     border-radius: 15px;
@@ -206,6 +206,13 @@
     gap: 10px;
 }
 
+.weather-content .currentConditions-content .overview .hoursOverview .hourDiv svg {
+    height: 25px;
+    width: 25px;
+
+    fill: white;
+}
+
 .weather-content .currentConditions-content .secondaryInfoDiv {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -254,6 +261,13 @@
 
 .weather-content .nextDays-content .dayInfoDiv > * {
     align-self: center;
+}
+
+.weather-content .nextDays-content .dayInfoDiv svg {
+    height: 40px;
+    width: 40px;
+
+    fill: black;
 }
 
 .weather-content .nextDays-content .dayInfoDiv .dayConditionsDiv {
